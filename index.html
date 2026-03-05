@@ -841,6 +841,31 @@ const App = (() => {
     }
     errEl.style.display = 'none';
     S.lead = { first: first, last: last, email: email, company: company };
+
+    /* HubSpot Forms API submission */
+    fetch('https://api.hsforms.com/submissions/v3/integration/submit/27030828/25118f23-6fb6-49e9-bfd4-bac039141724', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: [
+          { objectTypeId: '0-1', name: 'firstname', value: first },
+          { objectTypeId: '0-1', name: 'lastname',  value: last  },
+          { objectTypeId: '0-1', name: 'email',     value: email },
+          { objectTypeId: '0-1', name: 'company',   value: company }
+        ],
+        context: {
+          pageUri:  window.location.href,
+          pageName: document.title
+        },
+        legalConsentOptions: {
+          consent: {
+            consentToProcess: true,
+            text: 'Ich stimme der Verarbeitung meiner Daten gemaess der Datenschutzerklaerung zu.'
+          }
+        }
+      })
+    }).catch(function() { /* Fehler beim HubSpot-Submit – UX nicht blockieren */ });
+
     renderFull(); show('s-full');
   }
 
